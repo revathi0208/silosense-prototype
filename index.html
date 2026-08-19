@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiloSense | Early Grain-Spoilage Monitoring System</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Crisp Industrial Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- TOP HEADER BAR -->
+        <header class="app-header">
+            <div class="brand-section">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-wheat-awn"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>SILOSENSE</h1>
+                    <span class="sub-title">Early Grain-Spoilage Hotspot Detection System</span>
+                </div>
+            </div>
+
+            <div class="header-status-group">
+                <!-- SIMULATED ELAPSED TIME DISPLAY -->
+                <div class="sim-time-badge" id="simTimeBadge">
+                    <i class="fa-regular fa-clock"></i>
+                    <span class="label">Simulated Time:</span>
+                    <span class="value" id="simTimeText">Day 0 | 00:00</span>
+                </div>
+
+                <!-- OVERALL SYSTEM RISK BADGE -->
+                <div class="status-pill status-normal" id="mainStatusPill">
+                    <span class="status-dot"></span>
+                    <span class="status-text" id="mainStatusText">NORMAL STORAGE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- TOP METRICS GRID (3 SENSOR CARDS) -->
+        <section class="metrics-grid">
+            <!-- CO2 CARD -->
+            <div class="metric-card" id="co2Card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-cloud-arrow-up icon-co2"></i>
+                        <span>Headspace CO₂ Level</span>
+                    </div>
+                    <span class="sensor-badge badge-normal" id="co2Badge">Normal</span>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="co2Value">420</span>
+                        <span class="metric-unit">ppm</span>
+                    </div>
+                    <div class="metric-subtitle">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Global Spoilage Activity Indicator</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="range-bar-container">
+                        <div class="range-bar" id="co2RangeBar" style="width: 15%;"></div>
+                    </div>
+                    <div class="range-labels">
+                        <span>400 ppm (Baseline)</span>
+                        <span>2500+ ppm (Critical)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEMPERATURE CARD -->
+            <div class="metric-card" id="tempCard">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-temperature-three-quarters icon-temp"></i>
+                        <span>Silo Temperature</span>
+                    </div>
+                    <span class="sensor-badge badge-normal" id="tempBadge">Normal</span>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="tempValue">24.5</span>
+                        <span class="metric-unit">°C</span>
+                    </div>
+                    <div class="metric-subtitle">
+                        <span>Average: <strong id="avgTempValue">24.5 °C</strong></span>
+                        <span class="divider">•</span>
+                        <span>Max Zone: <strong id="maxTempValue">24.5 °C</strong></span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="range-bar-container">
+                        <div class="range-bar" id="tempRangeBar" style="width: 20%;"></div>
+                    </div>
+                    <div class="range-labels">
+                        <span>20°C (Safe)</span>
+                        <span>45°C+ (Critical)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HUMIDITY CARD -->
+            <div class="metric-card" id="humidityCard">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-droplet icon-humidity"></i>
+                        <span>Relative Humidity (RH)</span>
+                    </div>
+                    <span class="sensor-badge badge-normal" id="humidityBadge">Normal</span>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="humidityValue">55</span>
+                        <span class="metric-unit">%</span>
+                    </div>
+                    <div class="metric-subtitle">
+                        <i class="fa-solid fa-wind"></i>
+                        <span>Equilibrium Airspace Moisture</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="range-bar-container">
+                        <div class="range-bar" id="humidityRangeBar" style="width: 40%;"></div>
+                    </div>
+                    <div class="range-labels">
+                        <span>40% (Dry)</span>
+                        <span>85%+ (Wet)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN DASHBOARD WORKSPACE (GRAPH + 4-ZONE MAP) -->
+        <section class="workspace-grid">
+            <!-- LIVE TREND GRAPH PANEL -->
+            <div class="panel graph-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <h2>Live Sensor Trends & Spoilage Dynamics</h2>
+                    </div>
+                    <div class="graph-legend-custom">
+                        <span class="legend-item"><span class="legend-color color-co2"></span> CO₂ (Headspace ppm)</span>
+                        <span class="legend-item"><span class="legend-color color-temp"></span> Average Temperature (°C)</span>
+                        <span class="legend-item"><span class="legend-color color-humidity"></span> Relative Humidity (%)</span>
+                    </div>
+                </div>
+                <div class="panel-body graph-container">
+                    <canvas id="sensorTrendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 4-ZONE SILO STORAGE MAP -->
+            <div class="panel zone-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <h2>Silo Storage Zones (4-Zone Temp Map)</h2>
+                    </div>
+                    <span class="zone-subtitle-tag">Conductive Thermal Array</span>
+                </div>
+                <div class="panel-body">
+                    <div class="silo-zones-grid">
+                        <!-- ZONE A -->
+                        <div class="zone-card zone-normal" id="zoneCardA">
+                            <div class="zone-header">
+                                <span class="zone-name">ZONE A</span>
+                                <span class="zone-indicator" id="zoneIndA"></span>
+                            </div>
+                            <div class="zone-readout">
+                                <span class="zone-temp" id="zoneTempA">24.5</span>
+                                <span class="zone-unit">°C</span>
+                            </div>
+                            <div class="zone-footer">
+                                <span class="zone-location"><i class="fa-solid fa-location-dot"></i> Top Left</span>
+                                <span class="zone-status" id="zoneStatusA">Normal</span>
+                            </div>
+                        </div>
+
+                        <!-- ZONE B -->
+                        <div class="zone-card zone-normal" id="zoneCardB">
+                            <div class="zone-header">
+                                <span class="zone-name">ZONE B</span>
+                                <span class="zone-indicator" id="zoneIndB"></span>
+                            </div>
+                            <div class="zone-readout">
+                                <span class="zone-temp" id="zoneTempB">24.5</span>
+                                <span class="zone-unit">°C</span>
+                            </div>
+                            <div class="zone-footer">
+                                <span class="zone-location"><i class="fa-solid fa-location-dot"></i> Top Right</span>
+                                <span class="zone-status" id="zoneStatusB">Normal</span>
+                            </div>
+                        </div>
+
+                        <!-- ZONE C (HOTSPOT DEFAULT TARGET) -->
+                        <div class="zone-card zone-normal" id="zoneCardC">
+                            <div class="zone-header">
+                                <span class="zone-name">ZONE C</span>
+                                <span class="zone-indicator" id="zoneIndC"></span>
+                            </div>
+                            <div class="zone-readout">
+                                <span class="zone-temp" id="zoneTempC">24.5</span>
+                                <span class="zone-unit">°C</span>
+                            </div>
+                            <div class="zone-footer">
+                                <span class="zone-location"><i class="fa-solid fa-location-dot"></i> Bottom Left</span>
+                                <span class="zone-status" id="zoneStatusC">Normal</span>
+                            </div>
+                        </div>
+
+                        <!-- ZONE D -->
+                        <div class="zone-card zone-normal" id="zoneCardD">
+                            <div class="zone-header">
+                                <span class="zone-name">ZONE D</span>
+                                <span class="zone-indicator" id="zoneIndD"></span>
+                            </div>
+                            <div class="zone-readout">
+                                <span class="zone-temp" id="zoneTempD">24.5</span>
+                                <span class="zone-unit">°C</span>
+                            </div>
+                            <div class="zone-footer">
+                                <span class="zone-location"><i class="fa-solid fa-location-dot"></i> Bottom Right</span>
+                                <span class="zone-status" id="zoneStatusD">Normal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="zone-map-note">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>Target Hotspot Location: <strong>Zone C</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTROLS & ACTION BANNER SECTION -->
+        <section class="controls-section">
+            <div class="controls-card">
+                <!-- MOISTURE SLIDER CONTROL -->
+                <div class="control-group moisture-group">
+                    <div class="control-header">
+                        <label for="moistureSlider">
+                            <i class="fa-solid fa-droplet"></i>
+                            <span>Simulated Grain Moisture Content</span>
+                        </label>
+                        <div class="moisture-display">
+                            <span id="moistureVal">12</span><span class="percent">%</span>
+                            <span class="moisture-risk-badge badge-safe" id="moistureRiskBadge">Safe (&lt;14%)</span>
+                        </div>
+                    </div>
+                    <div class="slider-container">
+                        <input type="range" id="moistureSlider" min="10" max="22" value="12" step="0.5">
+                        <div class="slider-track-highlight" id="sliderHighlight"></div>
+                        <div class="slider-ticks">
+                            <span>10% (Dry)</span>
+                            <span class="threshold-mark">14% (Safe Limit)</span>
+                            <span>18% (High Moisture)</span>
+                            <span>22% (Wet)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIMULATION TIME CONTROLS -->
+                <div class="control-group time-group">
+                    <div class="control-header">
+                        <span><i class="fa-solid fa-forward"></i> Simulation Time Controls</span>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-advance" id="btnAdvance24">
+                            <i class="fa-solid fa-play"></i> Advance +24h
+                        </button>
+                        <button class="btn btn-advance" id="btnAdvance48">
+                            <i class="fa-solid fa-forward-step"></i> Advance +48h
+                        </button>
+                        <button class="btn btn-fast" id="btnFastForward">
+                            <i class="fa-solid fa-angles-right"></i> Fast Forward
+                        </button>
+                        <button class="btn btn-reset" id="btnReset">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AUTOMATED ACTION & RECOMMENDATION BANNER -->
+            <div class="action-banner banner-normal" id="actionBanner">
+                <div class="banner-icon" id="bannerIcon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="banner-content">
+                    <h3 id="bannerTitle">SYSTEM STATUS: NORMAL STORAGE CONDITIONS</h3>
+                    <p id="bannerDesc">Grain moisture and headspace gas readings are within safe parameters. No fungal respiration or thermal hotspots detected.</p>
+                </div>
+                <div class="banner-action-pill" id="bannerActionPill">
+                    <i class="fa-solid fa-shield-halved"></i> Continuous Monitoring Active
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
